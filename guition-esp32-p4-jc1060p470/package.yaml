@@ -10,3 +10,4 @@ packages:
   button: !include theme/button.yaml
   camera: !include addon/camera.yaml
   notifications: !include addon/notifications.yaml
+  screensaver: !include addon/screensaver.yaml
