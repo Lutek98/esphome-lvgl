@@ -248,6 +248,17 @@ text_sensor:
           }
       - script.execute: update_end_time_labels
 
+  # Room the vacuum is currently in (Dreame integration sensor "current room")
+  - platform: homeassistant
+    entity_id: ${vacuum_room_entity}
+    id: vacuum_room
+    on_value:
+      - lvgl.label.update:
+          id: vacuum_room_label
+          text: !lambda |-
+            if (x.empty() || x == "unknown" || x == "unavailable" || x == "None") return "--";
+            return x.c_str();
+
   # Vacuum state: highlight start tiles while cleaning + show state on the vacuum page
   - platform: homeassistant
     entity_id: vacuum.mova_e30_ultra
