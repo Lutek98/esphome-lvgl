@@ -5,6 +5,8 @@
 # ---------------------------------------------------------------------------
 substitutions:
   korytarz_segment_id: "6"
+  # Encja czujnika "aktualne pomieszczenie" odkurzacza (sprawdz w Narzedzia deweloperskie -> Stany).
+  vacuum_room_entity: sensor.mova_e30_ultra_current_room
 
 lvgl:
   displays: my_display
@@ -591,26 +593,24 @@ lvgl:
                           entity_id: vacuum.mova_e30_ultra
                           segments: "$korytarz_segment_id"
 
-        # Locate (vacuum makes a sound)
+        # Current room of the vacuum (display only)
         - button:
             x: 215
             y: 182
             height: $button_height
             width: $button_width
+            clickable: false
             styles: control
             widgets:
               - label:
-                  text_font: $icon_font
                   align: top_left
-                  text: $icon_locate
+                  id: vacuum_room_label
+                  width: 172
+                  long_mode: WRAP
+                  text: "--"
               - label:
                   align: bottom_left
-                  text: "Gdzie jesteś?"
-            on_click:
-              - homeassistant.service:
-                  service: vacuum.locate
-                  data:
-                    entity_id: vacuum.mova_e30_ultra
+                  text: "Pomieszczenie"
 
         # Clear all notifications
         - button:
@@ -1094,4 +1094,3 @@ lvgl:
                   text: "Wstecz"
             on_click:
               - lvgl.page.show: main_page
-
