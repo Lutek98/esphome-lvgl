@@ -34,6 +34,11 @@ font:
       "\U000F034E",  # mdi-map-marker
       "\U000F081A",  # mdi-door
       "\U000F05E9",  # mdi-delete-sweep
+      "\U000F0821",  # mdi-floor-plan
+      "\U000F02E3",  # mdi-bed
+      "\U000F09A0",  # mdi-shower
+      "\U000F04B9",  # mdi-sofa
+      "\U000F0A70",  # mdi-silverware-fork-knife
       "\U000F0100",  # mdi-camera
       ]
 
@@ -67,5 +72,9 @@ substitutions:
   icon_locate: "\U000F034E"
   icon_door: "\U000F081A"
   icon_clear: "\U000F05E9"
+  icon_rooms: "\U000F0821"
+  icon_bed: "\U000F02E3"
+  icon_bath: "\U000F09A0"
+  icon_sofa: "\U000F04B9"
+  icon_kitchen: "\U000F0A70"
   icon_camera: "\U000F0100"
-
