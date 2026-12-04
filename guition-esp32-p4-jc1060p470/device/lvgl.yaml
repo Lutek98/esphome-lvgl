@@ -1,10 +1,13 @@
 # ---------------------------------------------------------------------------
-# WPISZ ID POKOJU "Korytarz" z aplikacji/integracji odkurzacza (liczba).
-# Znajdziesz go w HA: Narzedzia deweloperskie -> Stany -> vacuum.mova_e30_ultra
-# -> atrybut "rooms". Dopoki jest 0, przycisk Korytarz nic nie zrobi.
+# Numery pokoi z integracji odkurzacza (atrybut "rooms" encji vacuum.mova_e30_ultra).
+# Mozesz je zmienic tutaj albo we wlasnym pliku panelu w sekcji "substitutions:".
 # ---------------------------------------------------------------------------
 substitutions:
-  korytarz_segment_id: "6"
+  room_sypialnia_id: "4"
+  room_lazienka_id: "1"
+  room_salon_id: "2"
+  room_kuchnia_id: "3"
+  room_korytarz_id: "6"
   # Encja czujnika "aktualne pomieszczenie" odkurzacza (sprawdz w Narzedzia deweloperskie -> Stany).
   vacuum_room_entity: sensor.mova_e30_ultra_current_room
 
@@ -567,7 +570,7 @@ lvgl:
                   data:
                     entity_id: vacuum.mova_e30_ultra
 
-        # Clean room: Korytarz
+        # Open rooms page (clean a single room)
         - button:
             x: 5
             y: 182
@@ -578,20 +581,12 @@ lvgl:
               - label:
                   text_font: $icon_font
                   align: top_left
-                  text: $icon_door
+                  text: $icon_rooms
               - label:
                   align: bottom_left
-                  text: "Korytarz"
+                  text: "Pokoje"
             on_click:
-              - if:
-                  condition:
-                    lambda: 'return std::string("$korytarz_segment_id") != "0";'
-                  then:
-                    - homeassistant.service:
-                        service: dreame_vacuum.vacuum_clean_segment
-                        data:
-                          entity_id: vacuum.mova_e30_ultra
-                          segments: "$korytarz_segment_id"
+              - lvgl.page.show: rooms_page
 
         # Current room of the vacuum (display only)
         - button:
@@ -1094,3 +1089,159 @@ lvgl:
                   text: "Wstecz"
             on_click:
               - lvgl.page.show: main_page
+
+    - id: rooms_page
+      bg_color: Black
+      bg_opa: cover
+      pad_all: 0
+      scrollable: false
+      widgets:
+
+        # Clean room: Sypialnia
+        - button:
+            x: 5
+            y: 42
+            height: 200
+            width: 330
+            styles: control
+            widgets:
+              - label:
+                  text_font: $icon_font
+                  align: top_left
+                  text: $icon_bed
+              - label:
+                  align: bottom_left
+                  text: "Sypialnia"
+            on_click:
+              - homeassistant.service:
+                  service: dreame_vacuum.vacuum_clean_segment
+                  data:
+                    entity_id: vacuum.mova_e30_ultra
+                    segments: "$room_sypialnia_id"
+
+        # Clean room: Łazienka
+        - button:
+            x: 345
+            y: 42
+            height: 200
+            width: 330
+            styles: control
+            widgets:
+              - label:
+                  text_font: $icon_font
+                  align: top_left
+                  text: $icon_bath
+              - label:
+                  align: bottom_left
+                  text: "Łazienka"
+            on_click:
+              - homeassistant.service:
+                  service: dreame_vacuum.vacuum_clean_segment
+                  data:
+                    entity_id: vacuum.mova_e30_ultra
+                    segments: "$room_lazienka_id"
+
+        # Clean room: Salon
+        - button:
+            x: 685
+            y: 42
+            height: 200
+            width: 330
+            styles: control
+            widgets:
+              - label:
+                  text_font: $icon_font
+                  align: top_left
+                  text: $icon_sofa
+              - label:
+                  align: bottom_left
+                  text: "Salon"
+            on_click:
+              - homeassistant.service:
+                  service: dreame_vacuum.vacuum_clean_segment
+                  data:
+                    entity_id: vacuum.mova_e30_ultra
+                    segments: "$room_salon_id"
+
+        # Clean room: Kuchnia
+        - button:
+            x: 5
+            y: 252
+            height: 200
+            width: 330
+            styles: control
+            widgets:
+              - label:
+                  text_font: $icon_font
+                  align: top_left
+                  text: $icon_kitchen
+              - label:
+                  align: bottom_left
+                  text: "Kuchnia"
+            on_click:
+              - homeassistant.service:
+                  service: dreame_vacuum.vacuum_clean_segment
+                  data:
+                    entity_id: vacuum.mova_e30_ultra
+                    segments: "$room_kuchnia_id"
+
+        # Clean room: Korytarz
+        - button:
+            x: 345
+            y: 252
+            height: 200
+            width: 330
+            styles: control
+            widgets:
+              - label:
+                  text_font: $icon_font
+                  align: top_left
+                  text: $icon_door
+              - label:
+                  align: bottom_left
+                  text: "Korytarz"
+            on_click:
+              - homeassistant.service:
+                  service: dreame_vacuum.vacuum_clean_segment
+                  data:
+                    entity_id: vacuum.mova_e30_ultra
+                    segments: "$room_korytarz_id"
+
+        # Pause (so a room can be stopped from this page)
+        - button:
+            x: 685
+            y: 252
+            height: 200
+            width: 330
+            styles: control
+            widgets:
+              - label:
+                  text_font: $icon_font
+                  align: top_left
+                  text: $print_pause
+              - label:
+                  align: bottom_left
+                  text: "Pauza"
+            on_click:
+              - homeassistant.service:
+                  service: vacuum.pause
+                  data:
+                    entity_id: vacuum.mova_e30_ultra
+
+        # Back to the vacuum page
+        - button:
+            x: 5
+            y: 462
+            height: $button_height
+            width: $button_width
+            styles: control
+            widgets:
+              - label:
+                  text_font: $icon_font
+                  align: top_left
+                  text: $icon_back
+              - label:
+                  align: bottom_left
+                  text: "Wstecz"
+            on_click:
+              - lvgl.page.show: vacuum_page
