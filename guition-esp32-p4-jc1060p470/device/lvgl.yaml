@@ -188,20 +188,27 @@ lvgl:
             on_click:
               - lvgl.page.show: printer_page
 
-        # Printer air quality (display only)
+        # Printer LED strip (WLED): tap = on/off, long press = colour and brightness page
         - button:
+            id: led_main_button
             height: $button_height
             width: $button_width
-            clickable: false
             styles: control
             widgets:
               - label:
+                  text_font: $icon_font
                   align: top_left
-                  id: air_quality_label
-                  text: "--"
+                  text: $ledstrip
               - label:
                   align: bottom_left
-                  text: "Powietrze"
+                  text: "LED drukarki"
+            on_short_click:
+              - homeassistant.service:
+                  service: light.toggle
+                  data:
+                    entity_id: light.wled
+            on_long_press:
+              - lvgl.page.show: led_page
 
         # Open filament page (AMS slots)
         - button:
@@ -374,22 +381,23 @@ lvgl:
                   id: end_time_caption
                   text: "Koniec druku"
 
-        # Air quality (display only)
+        # LED strip: open the colour and brightness page
         - button:
             x: 615
             y: 182
             height: $button_height
             width: 197
-            clickable: false
             styles: control
             widgets:
               - label:
+                  text_font: $icon_font
                   align: top_left
-                  id: page_air_quality_label
-                  text: "--"
+                  text: $ledstrip
               - label:
                   align: bottom_left
-                  text: "Powietrze"
+                  text: "LED / kolor"
+            on_click:
+              - lvgl.page.show: led_page
 
         # Printer power
         - button:
@@ -1245,3 +1253,326 @@ lvgl:
                   text: "Wstecz"
             on_click:
               - lvgl.page.show: vacuum_page
+
+    - id: led_page
+      bg_color: Black
+      bg_opa: cover
+      pad_all: 0
+      scrollable: false
+      widgets:
+
+        # On/off + current colour
+        - button:
+            id: led_page_toggle
+            x: 5
+            y: 42
+            height: $button_height
+            width: $button_width
+            styles: control
+            widgets:
+              - label:
+                  text_font: $icon_font
+                  align: top_left
+                  text: $ledstrip
+              - obj:
+                  id: led_swatch
+                  align: top_right
+                  width: 40
+                  height: 40
+                  radius: 20
+                  bg_color: 0x404040
+                  bg_opa: cover
+                  border_width: 2
+                  border_color: 0x909090
+                  pad_all: 0
+                  clickable: false
+              - label:
+                  align: bottom_left
+                  text: "Włącz / wyłącz"
+            on_click:
+              - homeassistant.service:
+                  service: light.toggle
+                  data:
+                    entity_id: light.wled
+
+        # Brightness
+        - button:
+            x: 215
+            y: 42
+            height: $button_height
+            width: 804
+            clickable: false
+            styles: control
+            widgets:
+              - label:
+                  align: top_left
+                  text: "Jasność"
+              - label:
+                  id: led_brightness_label
+                  align: top_right
+                  text: "--"
+              - slider:
+                  id: led_brightness_slider
+                  x: 0
+                  y: 52
+                  width: 770
+                  height: 26
+                  min_value: 1
+                  max_value: 100
+                  value: 50
+                  on_release:
+                    - homeassistant.service:
+                        service: light.turn_on
+                        data:
+                          entity_id: light.wled
+                          brightness_pct: !lambda 'return std::to_string((int) lv_slider_get_value(led_brightness_slider));'
+
+        # Colour: Biały
+        - button:
+            x: 5
+            y: 182
+            height: $button_height
+            width: 245
+            styles: control
+            widgets:
+              - obj:
+                  align: top_left
+                  width: 40
+                  height: 40
+                  radius: 20
+                  bg_color: 0xFFFFFF
+                  bg_opa: cover
+                  border_width: 2
+                  border_color: 0x909090
+                  pad_all: 0
+                  clickable: false
+              - label:
+                  align: bottom_left
+                  text: "Biały"
+            on_click:
+              - homeassistant.service:
+                  service: light.turn_on
+                  data:
+                    entity_id: light.wled
+                    color_name: white
+
+        # Colour: Ciepły
+        - button:
+            x: 260
+            y: 182
+            height: $button_height
+            width: 245
+            styles: control
+            widgets:
+              - obj:
+                  align: top_left
+                  width: 40
+                  height: 40
+                  radius: 20
+                  bg_color: 0xFF9329
+                  bg_opa: cover
+                  border_width: 2
+                  border_color: 0x909090
+                  pad_all: 0
+                  clickable: false
+              - label:
+                  align: bottom_left
+                  text: "Ciepły"
+            on_click:
+              - homeassistant.service:
+                  service: light.turn_on
+                  data:
+                    entity_id: light.wled
+                    color_temp_kelvin: "2700"
+
+        # Colour: Czerwony
+        - button:
+            x: 515
+            y: 182
+            height: $button_height
+            width: 245
+            styles: control
+            widgets:
+              - obj:
+                  align: top_left
+                  width: 40
+                  height: 40
+                  radius: 20
+                  bg_color: 0xFF0000
+                  bg_opa: cover
+                  border_width: 2
+                  border_color: 0x909090
+                  pad_all: 0
+                  clickable: false
+              - label:
+                  align: bottom_left
+                  text: "Czerwony"
+            on_click:
+              - homeassistant.service:
+                  service: light.turn_on
+                  data:
+                    entity_id: light.wled
+                    color_name: red
+
+        # Colour: Pomarańczowy
+        - button:
+            x: 770
+            y: 182
+            height: $button_height
+            width: 245
+            styles: control
+            widgets:
+              - obj:
+                  align: top_left
+                  width: 40
+                  height: 40
+                  radius: 20
+                  bg_color: 0xFFA500
+                  bg_opa: cover
+                  border_width: 2
+                  border_color: 0x909090
+                  pad_all: 0
+                  clickable: false
+              - label:
+                  align: bottom_left
+                  text: "Pomarańczowy"
+            on_click:
+              - homeassistant.service:
+                  service: light.turn_on
+                  data:
+                    entity_id: light.wled
+                    color_name: orange
+
+        # Colour: Zielony
+        - button:
+            x: 5
+            y: 322
+            height: $button_height
+            width: 245
+            styles: control
+            widgets:
+              - obj:
+                  align: top_left
+                  width: 40
+                  height: 40
+                  radius: 20
+                  bg_color: 0x00FF00
+                  bg_opa: cover
+                  border_width: 2
+                  border_color: 0x909090
+                  pad_all: 0
+                  clickable: false
+              - label:
+                  align: bottom_left
+                  text: "Zielony"
+            on_click:
+              - homeassistant.service:
+                  service: light.turn_on
+                  data:
+                    entity_id: light.wled
+                    color_name: lime
+
+        # Colour: Niebieski
+        - button:
+            x: 260
+            y: 322
+            height: $button_height
+            width: 245
+            styles: control
+            widgets:
+              - obj:
+                  align: top_left
+                  width: 40
+                  height: 40
+                  radius: 20
+                  bg_color: 0x0000FF
+                  bg_opa: cover
+                  border_width: 2
+                  border_color: 0x909090
+                  pad_all: 0
+                  clickable: false
+              - label:
+                  align: bottom_left
+                  text: "Niebieski"
+            on_click:
+              - homeassistant.service:
+                  service: light.turn_on
+                  data:
+                    entity_id: light.wled
+                    color_name: blue
+
+        # Colour: Fioletowy
+        - button:
+            x: 515
+            y: 322
+            height: $button_height
+            width: 245
+            styles: control
+            widgets:
+              - obj:
+                  align: top_left
+                  width: 40
+                  height: 40
+                  radius: 20
+                  bg_color: 0x800080
+                  bg_opa: cover
+                  border_width: 2
+                  border_color: 0x909090
+                  pad_all: 0
+                  clickable: false
+              - label:
+                  align: bottom_left
+                  text: "Fioletowy"
+            on_click:
+              - homeassistant.service:
+                  service: light.turn_on
+                  data:
+                    entity_id: light.wled
+                    color_name: purple
+
+        # Colour: Różowy
+        - button:
+            x: 770
+            y: 322
+            height: $button_height
+            width: 245
+            styles: control
+            widgets:
+              - obj:
+                  align: top_left
+                  width: 40
+                  height: 40
+                  radius: 20
+                  bg_color: 0xFF00FF
+                  bg_opa: cover
+                  border_width: 2
+                  border_color: 0x909090
+                  pad_all: 0
+                  clickable: false
+              - label:
+                  align: bottom_left
+                  text: "Różowy"
+            on_click:
+              - homeassistant.service:
+                  service: light.turn_on
+                  data:
+                    entity_id: light.wled
+                    color_name: magenta
+
+        # Back
+        - button:
+            x: 5
+            y: 462
+            height: $button_height
+            width: $button_width
+            styles: control
+            widgets:
+              - label:
+                  text_font: $icon_font
+                  align: top_left
+                  text: $icon_back
+              - label:
+                  align: bottom_left
+                  text: "Wstecz"
+            on_click:
+              - lvgl.page.show: main_page
