@@ -143,6 +143,23 @@ sensor:
           id: slot4_bar
           value: !lambda 'return std::isnan(x) ? 0 : (int) x;'
 
+  # WLED strip brightness (0-255 attribute) -> slider and label on the LED page
+  - platform: homeassistant
+    entity_id: light.wled
+    attribute: brightness
+    id: led_brightness
+    on_value:
+      - lvgl.slider.update:
+          id: led_brightness_slider
+          value: !lambda 'return std::isnan(x) ? (int) lv_slider_get_value(led_brightness_slider) : (int) (x * 100.0f / 255.0f + 0.5f);'
+      - lvgl.label.update:
+          id: led_brightness_label
+          text: !lambda |-
+            static char buf[8];
+            if (std::isnan(x)) return "--";
+            snprintf(buf, sizeof(buf), "%d %%", (int) (x * 100.0f / 255.0f + 0.5f));
+            return buf;
+
 
 binary_sensor:
 
@@ -205,20 +222,38 @@ binary_sensor:
           state:
             checked: !lambda return x;
 
+  # WLED strip on/off -> both LED tiles
+  - platform: homeassistant
+    id: led_wled
+    entity_id: light.wled
+    trigger_on_initial_state: true
+    on_state:
+      then:
+        - lvgl.widget.update:
+            id: led_main_button
+            state:
+              checked: !lambda return x;
+        - lvgl.widget.update:
+            id: led_page_toggle
+            state:
+              checked: !lambda return x;
+
 
 text_sensor:
 
-  # Printer air quality (text_sensor works for both numeric and text states)
+  # WLED strip colour (rgb_color attribute, e.g. "(255, 147, 41)") -> colour dot on the LED page
   - platform: homeassistant
-    entity_id: sensor.salon_czujnik_powietrza_drukarka_3d_air_quality
-    id: printer_air_quality
+    entity_id: light.wled
+    attribute: rgb_color
+    id: led_rgb
     on_value:
-      - lvgl.label.update:
-          id: air_quality_label
-          text: !lambda 'return x.c_str();'
-      - lvgl.label.update:
-          id: page_air_quality_label
-          text: !lambda 'return x.c_str();'
+      - lvgl.widget.update:
+          id: led_swatch
+          bg_color: !lambda |-
+            int r = 0, g = 0, b = 0;
+            const char *p = strpbrk(x.c_str(), "0123456789");
+            if (p != nullptr && sscanf(p, "%d%*[^0-9]%d%*[^0-9]%d", &r, &g, &b) == 3) return lv_color_make(r, g, b);
+            return lv_color_hex(0x404040);
 
   # Print end time (HA timestamp sensor, e.g. 2026-11-24T21:35:12+00:00)
   - platform: homeassistant
